@@ -1,0 +1,18 @@
+
+services:
+  postgres:
+    image: postgres:16
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    environment:
+      POSTGRES_DB: seatflow
+      POSTGRES_USER: seatflow_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
