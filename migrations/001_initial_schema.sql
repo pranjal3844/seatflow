@@ -1,0 +1,35 @@
+BEGIN;
+
+CREATE TABLE users (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE events (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(200) NOT NULL,
+    description TEXT,
+    venue VARCHAR(200) NOT NULL,
+    starts_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE seats (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    event_id INTEGER NOT NULL
+        REFERENCES events(id) ON DELETE RESTRICT,
+
+    seat_number VARCHAR(20) NOT NULL,
+
+    price_paise INTEGER NOT NULL
+        CHECK (price_paise >= 0),
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    UNIQUE (event_id, seat_number)
+);
+
+COMMIT;
