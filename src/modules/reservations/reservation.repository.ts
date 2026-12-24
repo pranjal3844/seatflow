@@ -98,3 +98,51 @@ export async function createReservationItem(
 
   return item;
 }
+
+
+export async function expireReservationsBatch(
+  client: PoolClient,
+  limit: number
+): Promise<number[]> {
+  const result = await client.query<{ id: number }>(
+    `
+      SELECT id
+      FROM reservations
+      WHERE status = 'ACTIVE'
+      AND expires_at <= NOW()
+      ORDER BY expires_at, id
+      LIMIT $1
+      FOR UPDATE SKIP LOCKED
+    `,
+    [limit]
+  );
+
+  const reservationIds = result.rows.map(
+    (row) => row.id
+  );
+
+  if (reservationIds.length === 0) {
+    return [];
+  }
+
+  await client.query(
+    `
+      UPDATE reservations
+      SET status = 'EXPIRED'
+      WHERE id = ANY($1::INTEGER[])
+    `,
+    [reservationIds]
+  );
+
+  await client.query(
+    `
+      UPDATE reservation_items
+      SET released_at = NOW()
+      WHERE reservation_id = ANY($1::INTEGER[])
+      AND released_at IS NULL
+    `,
+    [reservationIds]
+  );
+
+  return reservationIds;
+}

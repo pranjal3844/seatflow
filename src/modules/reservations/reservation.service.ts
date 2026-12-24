@@ -5,6 +5,7 @@ import {
   findOccupiedSeats,
   createReservationRecord,
   createReservationItem,
+  expireReservationsBatch,
 } from "./reservation.repository.js";
 
 import type {
@@ -125,5 +126,14 @@ export async function createReservation(
       items,
       totalPricePaise,
     };
+  });
+}
+
+
+export async function expireReservations(
+  limit: number = 100
+): Promise<number[]> {
+  return withTransaction(async (client) => {
+    return expireReservationsBatch(client, limit);
   });
 }
