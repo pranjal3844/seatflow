@@ -1,11 +1,13 @@
 import express from "express";
 import { pool } from "./db/pool.js";
 import eventRoutes from "./modules/events/event.routes.js";
+import reservationRoutes from "./modules/reservations/reservation.routes.js";
 
 const app = express();
 
 // Middleware
 app.use(express.json());
+app.use("/reservations", reservationRoutes);
 app.use("/events", eventRoutes);
 
 // Health check
